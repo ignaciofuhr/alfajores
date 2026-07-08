@@ -1,10 +1,11 @@
 'use server';
 import { revalidatePath } from 'next/cache';
-import { OrderStatus, ProductionStatus } from '@prisma/client';
+import { OrderStatus, PaymentMethod, ProductionStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 
 const prodStatuses = Object.values(ProductionStatus);
 const orderStatuses = Object.values(OrderStatus);
+const paymentMethods = Object.values(PaymentMethod);
 function str(formData: FormData, key: string) { return String(formData.get(key) ?? '').trim(); }
 function requireText(v: string, msg: string) { if (!v) throw new Error(msg); return v; }
 
@@ -36,7 +37,9 @@ export async function saveOrder(formData: FormData) {
   const status = str(formData, 'status') as OrderStatus;
   if (!orderStatuses.includes(status)) throw new Error('Estado de pedido inválido.');
   const price = Number(str(formData, 'price'));
+  const paymentMethod = str(formData, 'paymentMethod') as PaymentMethod | '';
   if (Number.isNaN(price) || price < 0) throw new Error('El precio debe ser un número válido.');
+  if (paymentMethod && !paymentMethods.includes(paymentMethod)) throw new Error('Medio de pago inválido.');
   const data = {
     customerName: requireText(str(formData, 'customerName'), 'El nombre del cliente es obligatorio.'),
     deliveryDate: requireText(str(formData, 'deliveryDate'), 'La fecha de entrega es obligatoria.'),
@@ -44,6 +47,8 @@ export async function saveOrder(formData: FormData) {
     quantity: requireText(str(formData, 'quantity'), 'La cantidad es obligatoria.'),
     price,
     status,
+    isPaid: formData.get('isPaid') === 'on',
+    paymentMethod: paymentMethod || null,
   };
   if (id) await prisma.order.update({ where: { id }, data }); else await prisma.order.create({ data });
   revalidatePath('/pedidos');
