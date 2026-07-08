@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: alfajorcitos-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: alfajorcitos
+      POSTGRES_USER: alfajorcitos
+      POSTGRES_PASSWORD: alfajorcitos
+    ports:
+      - "5433:5432"
+    volumes:
+      - alfajorcitos_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  alfajorcitos_postgres_data:

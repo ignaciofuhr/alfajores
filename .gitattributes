@@ -1,0 +1,10 @@
+*.md text diff=markdown
+*.ts text
+*.tsx text
+*.css text
+*.json text
+*.yml text
+*.yaml text
+*.prisma text
+*.sql text
+*.example text
